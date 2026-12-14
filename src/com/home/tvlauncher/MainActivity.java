@@ -952,14 +952,41 @@ public class MainActivity extends Activity {
             out[i] = (alpha << 24) | 0xFFFFFF;
         }
         if (covered > px.length * 0.4) {
-            // Gradient or photo background: keep only the brightest parts (the logo) instead.
-            for (int i = 0; i < px.length; i++) {
-                int c = px[i];
-                int lum = (((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255)) / 10;
-                int sat = Math.max(Math.max((c >> 16) & 255, (c >> 8) & 255), c & 255)
-                        - Math.min(Math.min((c >> 16) & 255, (c >> 8) & 255), c & 255);
-                int alpha = sat > 70 ? 0 : Math.max(0, Math.min(255, (lum - 190) * 5)) * (c >>> 24) / 255;
-                out[i] = (alpha << 24) | 0xFFFFFF;
+            if (edgeAlpha(px, bw, bh) < 40) {
+                // An icon on transparency (not a photo): its own shape, dark details cut out.
+                for (int i = 0; i < px.length; i++) {
+                    int c = px[i];
+                    int lum = (((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255)) / 10;
+                    int alpha = (c >>> 24) * Math.max(0, Math.min(255, (lum - 45) * 4)) / 255;
+                    out[i] = (alpha << 24) | 0xFFFFFF;
+                }
+            } else {
+                // Gradient or photo background: keep only the brightest parts (the logo) instead.
+                int kept = 0;
+                for (int i = 0; i < px.length; i++) {
+                    int c = px[i];
+                    int lum = (((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255)) / 10;
+                    int sat = Math.max(Math.max((c >> 16) & 255, (c >> 8) & 255), c & 255)
+                            - Math.min(Math.min((c >> 16) & 255, (c >> 8) & 255), c & 255);
+                    int alpha = sat > 70 ? 0 : Math.max(0, Math.min(255, (lum - 190) * 5)) * (c >>> 24) / 255;
+                    if (alpha > 128) kept++;
+                    out[i] = (alpha << 24) | 0xFFFFFF;
+                }
+                if (kept < px.length * 0.02) {
+                    // Almost nothing left: a banner whose background changes across it (TV Bro: blue
+                    // over yellow). Measure the background row by row, or column by column.
+                    int[] best = null;
+                    int bestCount = Integer.MAX_VALUE;
+                    for (boolean byRow : new boolean[]{true, false}) {
+                        int[] m = new int[px.length];
+                        int count = localMask(px, bw, bh, byRow, m);
+                        if (count >= px.length * 0.02 && count <= px.length * 0.4 && count < bestCount) {
+                            best = m;
+                            bestCount = count;
+                        }
+                    }
+                    if (best != null) out = best;
+                }
             }
         }
         px = out;
@@ -976,12 +1003,60 @@ public class MainActivity extends Activity {
         return logo;
     }
 
+    /** Average opacity of the picture's border: low for an icon drawn on transparency. */
+    private static int edgeAlpha(int[] px, int w, int h) {
+        long sum = 0;
+        int n = 0;
+        for (int x = 0; x < w; x++) for (int y : new int[]{0, 1, h - 2, h - 1}) { sum += px[y * w + x] >>> 24; n++; }
+        for (int y = 0; y < h; y++) for (int x : new int[]{0, 1, w - 2, w - 1}) { sum += px[y * w + x] >>> 24; n++; }
+        return (int) (sum / n);
+    }
+
+    /**
+     * White logo against a background measured locally: the edge colour of each row (byRow) or
+     * column. A stricter threshold than the global one ignores grain in the background.
+     * Fills out and returns how many pixels it made clearly white.
+     */
+    private static int localMask(int[] px, int w, int h, boolean byRow, int[] out) {
+        int lines = byRow ? h : w, len = byRow ? w : h;
+        int count = 0;
+        for (int l = 0; l < lines; l++) {
+            int r = 0, g = 0, b = 0;
+            for (int k : new int[]{0, 1, len - 2, len - 1}) {
+                int c = byRow ? px[l * w + k] : px[k * w + l];
+                r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255;
+            }
+            r /= 4; g /= 4; b /= 4;
+            for (int k = 0; k < len; k++) {
+                int i = byRow ? l * w + k : k * w + l;
+                int c = px[i];
+                int d = Math.abs(((c >> 16) & 255) - r) + Math.abs(((c >> 8) & 255) - g) + Math.abs((c & 255) - b);
+                int alpha = Math.max(0, Math.min(255, (d - 130) * 3)) * (c >>> 24) / 255;
+                if (alpha > 128) count++;
+                out[i] = (alpha << 24) | 0xFFFFFF;
+            }
+        }
+        return count;
+    }
+
+    private static final int LOGO_VERSION = 2;
+
     /** Where an app's white logo is kept; a new name whenever the app updates, so its banner is read again. */
     private java.io.File logoFile(App a) {
         try {
             long t = pm.getPackageInfo(a.pkg, 0).lastUpdateTime;
-            java.io.File dir = new java.io.File(getCacheDir(), "logos");
-            if (!dir.exists()) dir.mkdirs();
+            // Bump LOGO_VERSION when monoLogo changes, so every logo is worked out again once.
+            java.io.File dir = new java.io.File(getCacheDir(), "logos-v" + LOGO_VERSION);
+            if (!dir.exists()) {
+                dir.mkdirs();
+                for (java.io.File old : getCacheDir().listFiles()) {
+                    if (old.isDirectory() && old.getName().startsWith("logos") && !old.equals(dir)) {
+                        java.io.File[] files = old.listFiles();
+                        if (files != null) for (java.io.File f : files) f.delete();
+                        old.delete();
+                    }
+                }
+            }
             return new java.io.File(dir, a.pkg + "-" + t + ".png");
         } catch (Exception e) {
             return null;
