@@ -175,6 +175,10 @@
     <string name="bg_builtin">Nebliger Wald</string>
     <string name="toast_add_pictures">Lege deine eigenen Fotos in %1$s ab</string>
     <string name="bg_folder_fallback">den Hintergrund-Ordner</string>
+    <string name="bg_uploaded">Foto vom %1$s</string>
+    <string name="title_delete_background">Dieses Bild löschen?</string>
+    <string name="msg_delete_background">„%1$s“ wird vom Fernseher entfernt.</string>
+    <string name="toast_bg_long_press">OK lange drücken, um eines deiner Bilder zu löschen</string>
     <string name="bg_misty_pond">Nebliger Teich</string>
     <string name="bg_misty_mountain">Berg im Nebel</string>
     <string name="bg_calm_lake">Stiller See</string>
@@ -189,6 +193,7 @@
     <string name="btn_ok">OK</string>
     <string name="btn_save">Speichern</string>
     <string name="btn_cancel">Abbrechen</string>
+    <string name="btn_delete">Löschen</string>
     <string name="btn_close">Schließen</string>
     <string name="btn_done">Fertig</string>
     <string name="toast_couldnt_open">Konnte nicht geöffnet werden</string>

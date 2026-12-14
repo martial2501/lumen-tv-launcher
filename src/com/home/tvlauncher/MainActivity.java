@@ -1871,6 +1871,14 @@ public class MainActivity extends Activity {
             int i = java.util.Arrays.asList(BUILTIN_KEYS).indexOf(choice.substring(BUILTIN.length()));
             if (i >= 0) return getString(BUILTIN_NAMES[i]);
         }
+        // Sent from a phone: "Uploaded-<time in ms>.jpg" reads as "Photo of 14 Dec, 21:30".
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Uploaded-(\\d{10,})\\.\\w+").matcher(choice);
+        if (m.matches()) {
+            String when = android.text.format.DateFormat.format(android.text.format.DateFormat.getBestDateTimePattern(
+                    Locale.getDefault(), android.text.format.DateFormat.is24HourFormat(this) ? "dMMMyyyyHHmm" : "dMMMyyyyhmma"),
+                    Long.parseLong(m.group(1))).toString();
+            return getString(R.string.bg_uploaded, when);
+        }
         return choice;
     }
 
@@ -2003,7 +2011,8 @@ public class MainActivity extends Activity {
         java.io.File dir = backgroundsDir();
         if (backgroundFiles().isEmpty()) toast(getString(R.string.toast_add_pictures,
                 dir != null ? dir.getAbsolutePath() : getString(R.string.bg_folder_fallback)));
-        new AlertDialog.Builder(this).setTitle(R.string.title_background)
+        else toast(getString(R.string.toast_bg_long_press));
+        AlertDialog dlg = new AlertDialog.Builder(this).setTitle(R.string.title_background)
                 .setSingleChoiceItems(names.toArray(new String[0]), current, (d, w) -> {
                     store.setBackground(files.get(w));
                     d.dismiss();
@@ -2012,7 +2021,46 @@ public class MainActivity extends Activity {
                     applyScene();
                     if (firstFocus != null) firstFocus.post(firstFocus::requestFocus);
                 })
-                .setNegativeButton(R.string.btn_close, null).show();
+                .setNegativeButton(R.string.btn_close, null).create();
+        dlg.show();
+        // Long-press OK on one of your own pictures (not the built-in ones) to delete it. Held keys
+        // repeat: the first repeat is the long press, and the release that follows must not pick it.
+        boolean[] held = {false};
+        dlg.getListView().setOnKeyListener((v, k, e) -> {
+            if (k != KeyEvent.KEYCODE_DPAD_CENTER && k != KeyEvent.KEYCODE_ENTER) return false;
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0) { held[0] = false; return false; }
+            if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                if (!held[0]) {
+                    held[0] = true;
+                    int pos = dlg.getListView().getSelectedItemPosition();
+                    if (pos >= 0) askDeleteBackground(dlg, files.get(pos));
+                }
+                return true;
+            }
+            if (held[0]) { held[0] = false; return true; }
+            return false;
+        });
+    }
+
+    /** Asks, then deletes one of your own background pictures; the built-in ones stay. */
+    private void askDeleteBackground(AlertDialog picker, String f) {
+        if (f.isEmpty() || f.startsWith(BUILTIN)) return;
+        AlertDialog ask = new AlertDialog.Builder(this).setTitle(R.string.title_delete_background)
+                .setMessage(getString(R.string.msg_delete_background, backgroundName(f)))
+                .setPositiveButton(R.string.btn_delete, (d, w) -> {
+                    java.io.File folder = backgroundsDir();
+                    if (folder != null) new java.io.File(folder, f).delete();
+                    if (f.equals(store.background())) {   // it was showing: back to the forest
+                        store.setBackground("");
+                        graded.clear();
+                        sceneKey = null;
+                        applyScene();
+                    }
+                    picker.dismiss();
+                    backgroundDialog();
+                })
+                .setNegativeButton(R.string.btn_cancel, null).show();
+        ask.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();   // Cancel first: deleting is for good
     }
 
     /** The misty forest photo (CC0, Jay Mantri via Pexels) re-lit for the time of day and weather. */

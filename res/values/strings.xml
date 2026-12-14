@@ -198,6 +198,10 @@
     <string name="bg_builtin">Misty forest</string>
     <string name="toast_add_pictures">Add your own pictures to %1$s</string>
     <string name="bg_folder_fallback">the backgrounds folder</string>
+    <string name="bg_uploaded">Photo of %1$s</string>
+    <string name="title_delete_background">Delete this picture?</string>
+    <string name="msg_delete_background">“%1$s” will be removed from the TV.</string>
+    <string name="toast_bg_long_press">Long-press OK on one of your pictures to delete it</string>
     <string name="bg_misty_pond">Misty pond</string>
     <string name="bg_misty_mountain">Misty mountain</string>
     <string name="bg_calm_lake">Calm lake</string>
@@ -213,6 +217,7 @@
     <string name="btn_ok">OK</string>
     <string name="btn_save">Save</string>
     <string name="btn_cancel">Cancel</string>
+    <string name="btn_delete">Delete</string>
     <string name="btn_close">Close</string>
     <string name="btn_done">Done</string>
     <string name="toast_couldnt_open">Couldn\'t open that</string>

@@ -21,6 +21,8 @@ Lumen 2 has one look, **Winter Snowfall**: a misty forest with gently falling sn
 - **Your own background**: Settings → Upload picture from phone shows an address; open it on your
   phone (same Wi-Fi), pick a photo and it becomes the background. Or copy pictures to `Android/data/com.home.tvlauncher/files/backgrounds/`
   on the TV, then Settings → Background picture. The live scene keeps working on top of it.
+  Photos sent from a phone are listed by date ("Photo of 14 Dec 2026, 21:30"); long-press OK on
+  one of your pictures there to delete it from the TV.
 - Long-press OK on an app: add to favourites, move, rename, hide, app info
 - Settings panel: language, weather city and units, clock format, hidden apps, input names,
   sleep timer, screensaver, navigation sounds

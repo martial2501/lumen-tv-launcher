@@ -175,6 +175,10 @@
     <string name="bg_builtin">Bosque con niebla</string>
     <string name="toast_add_pictures">Añade tus fotos a %1$s</string>
     <string name="bg_folder_fallback">la carpeta de fondos</string>
+    <string name="bg_uploaded">Foto del %1$s</string>
+    <string name="title_delete_background">¿Eliminar esta foto?</string>
+    <string name="msg_delete_background">«%1$s» se borrará de la TV.</string>
+    <string name="toast_bg_long_press">Mantén pulsado OK sobre una de tus fotos para eliminarla</string>
     <string name="bg_misty_pond">Estanque con niebla</string>
     <string name="bg_misty_mountain">Montaña entre la niebla</string>
     <string name="bg_calm_lake">Lago en calma</string>
@@ -189,6 +193,7 @@
     <string name="btn_ok">Aceptar</string>
     <string name="btn_save">Guardar</string>
     <string name="btn_cancel">Cancelar</string>
+    <string name="btn_delete">Eliminar</string>
     <string name="btn_close">Cerrar</string>
     <string name="btn_done">Hecho</string>
     <string name="toast_couldnt_open">No se ha podido abrir</string>

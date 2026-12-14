@@ -175,6 +175,10 @@
     <string name="bg_builtin">Forêt brumeuse</string>
     <string name="toast_add_pictures">Ajoutez vos photos dans %1$s</string>
     <string name="bg_folder_fallback">le dossier des fonds d’écran</string>
+    <string name="bg_uploaded">Photo du %1$s</string>
+    <string name="title_delete_background">Supprimer cette photo ?</string>
+    <string name="msg_delete_background">« %1$s » sera effacée de la TV.</string>
+    <string name="toast_bg_long_press">Appui long sur OK sur une de vos photos pour la supprimer</string>
     <string name="bg_misty_pond">Étang brumeux</string>
     <string name="bg_misty_mountain">Montagne dans la brume</string>
     <string name="bg_calm_lake">Lac calme</string>
@@ -189,6 +193,7 @@
     <string name="btn_ok">OK</string>
     <string name="btn_save">Enregistrer</string>
     <string name="btn_cancel">Annuler</string>
+    <string name="btn_delete">Supprimer</string>
     <string name="btn_close">Fermer</string>
     <string name="btn_done">Terminé</string>
     <string name="toast_couldnt_open">Impossible d’ouvrir cet élément</string>

@@ -175,6 +175,10 @@
     <string name="bg_builtin">Foresta nella nebbia</string>
     <string name="toast_add_pictures">Aggiungi le tue foto in %1$s</string>
     <string name="bg_folder_fallback">la cartella degli sfondi</string>
+    <string name="bg_uploaded">Foto del %1$s</string>
+    <string name="title_delete_background">Eliminare questa foto?</string>
+    <string name="msg_delete_background">«%1$s» verrà cancellata dalla TV.</string>
+    <string name="toast_bg_long_press">Tieni premuto OK su una tua foto per eliminarla</string>
     <string name="bg_misty_pond">Stagno nella nebbia</string>
     <string name="bg_misty_mountain">Montagna nella nebbia</string>
     <string name="bg_calm_lake">Lago calmo</string>
@@ -189,6 +193,7 @@
     <string name="btn_ok">OK</string>
     <string name="btn_save">Salva</string>
     <string name="btn_cancel">Annulla</string>
+    <string name="btn_delete">Elimina</string>
     <string name="btn_close">Chiudi</string>
     <string name="btn_done">Fine</string>
     <string name="toast_couldnt_open">Impossibile aprire</string>
