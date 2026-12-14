@@ -235,6 +235,7 @@ public class MainActivity extends Activity {
         // 1. Header: info panel left, pills right
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.TOP);
+        header.setClipChildren(false);   // a focused pill grows past the row's edge
         header.addView(infoPanel(), new LinearLayout.LayoutParams(0, -2, 1f));
         header.addView(pills());
         content.addView(header);
@@ -678,6 +679,8 @@ public class MainActivity extends Activity {
     private View pills() {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setClipChildren(false);
+        row.setClipToPadding(false);
         View inputs = pill(new IconDrawable(IconDrawable.INPUT), getString(R.string.pill_inputs), null, this::inputsDialog);
         row.addView(inputs);
         homePill = inputs;
