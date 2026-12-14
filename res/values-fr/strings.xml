@@ -113,6 +113,11 @@
     <string name="title_language">Langue</string>
     <string name="set_upload">Envoyer une photo depuis le téléphone</string>
     <string name="set_background">Fond d’écran : %1$s</string>
+    <string name="set_background_change">Changer de fond : %1$s</string>
+    <string name="value_bg_never">Jamais</string>
+    <string name="value_bg_on_wake">Au réveil de la TV</string>
+    <string name="value_bg_hourly">Toutes les heures</string>
+    <string name="value_bg_daily">Chaque jour</string>
     <string name="value_forest">Forêt</string>
     <string name="set_live_scene">Scène animée : %1$s</string>
     <string name="value_time_weather">Heure + météo</string>
@@ -167,9 +172,19 @@
     <string name="web_bad_file">Impossible de lire ce fichier. Essayez une photo JPG ou PNG.</string>
 
     <string name="title_background">Fond d’écran</string>
-    <string name="bg_builtin">Forêt brumeuse (intégrée)</string>
+    <string name="bg_builtin">Forêt brumeuse</string>
     <string name="toast_add_pictures">Ajoutez vos photos dans %1$s</string>
     <string name="bg_folder_fallback">le dossier des fonds d’écran</string>
+    <string name="bg_misty_pond">Étang brumeux</string>
+    <string name="bg_misty_mountain">Montagne dans la brume</string>
+    <string name="bg_calm_lake">Lac calme</string>
+    <string name="bg_foggy_field">Champ dans le brouillard</string>
+    <string name="bg_snowy_firs">Sapins enneigés</string>
+    <string name="bg_frosted_forest">Forêt givrée</string>
+    <string name="bg_mountain_lake">Lac de montagne</string>
+    <string name="bg_sea_of_clouds">Mer de nuages</string>
+    <string name="bg_snowy_hill">Colline enneigée</string>
+    <string name="bg_dusk">Crépuscule</string>
 
     <string name="btn_ok">OK</string>
     <string name="btn_save">Enregistrer</string>

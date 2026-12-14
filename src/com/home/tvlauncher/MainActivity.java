@@ -108,6 +108,13 @@ public class MainActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) { rebuild(); }
     };
 
+    /** The screen going off marks "new background at the next wake" (Settings → Change background). */
+    private final BroadcastReceiver screenOffReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) {
+            if (store.backgroundChange() == Store.BG_ON_WAKE) store.setBackgroundWakePending(true);
+        }
+    };
+
     private final Runnable minuteTick = new Runnable() {
         @Override public void run() {
             refreshInfo();
@@ -141,6 +148,7 @@ public class MainActivity extends Activity {
         f.addAction(Intent.ACTION_PACKAGE_CHANGED);
         f.addDataScheme("package");
         registerReceiver(packageReceiver, f);
+        registerReceiver(screenOffReceiver, new IntentFilter(Intent.ACTION_SCREEN_OFF));
 
         try {
             getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(
@@ -155,6 +163,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         BootReceiver.enableHomeButton(this);   // also when Lumen opens, in case the boot broadcast was missed
+        nextBackgroundIfDue();
         rebuild();
         handler.post(minuteTick);
         if (panelAfterRecreate != 0) {
@@ -173,6 +182,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         try { unregisterReceiver(packageReceiver); } catch (Exception ignored) { }
+        try { unregisterReceiver(screenOffReceiver); } catch (Exception ignored) { }
         super.onDestroy();
     }
 
@@ -423,6 +433,7 @@ public class MainActivity extends Activity {
     }
 
     private void refreshInfo() {
+        if (nextBackgroundIfDue()) { graded.clear(); sceneKey = null; }
         applyScene();
         if (greetingView != null) greetingView.setText(greeting());
         if (detailView != null) {
@@ -1380,7 +1391,7 @@ public class MainActivity extends Activity {
     private static final int SET_WEATHER = 1, SET_CITY = 2, SET_UNITS = 3, SET_CLOCK = 4, SET_LANGUAGE = 5,
             SET_UPLOAD = 6, SET_BACKGROUND = 7, SET_LIVE_SCENE = 8, SET_HIDDEN = 9, SET_RENAME_INPUTS = 10,
             SET_SOUNDS = 11, SET_SLEEP = 12, SET_SCREENSAVER = 13, SET_TV_SETTINGS = 14, SET_HOME_BUTTON = 15,
-            SET_GOOGLE_HOME = 16, SET_ABOUT = 17;
+            SET_GOOGLE_HOME = 16, SET_ABOUT = 17, SET_BACKGROUND_CHANGE = 18;
 
     private String onOff(boolean on) { return getString(on ? R.string.value_on : R.string.value_off); }
 
@@ -1428,9 +1439,14 @@ public class MainActivity extends Activity {
                 new Item(SET_LANGUAGE, getString(R.string.set_language, Lang.settingsValue(this)),
                         this::languageDialog),
                 new Item(SET_UPLOAD, getString(R.string.set_upload), () -> { closePanel(); uploadDialog(); }),
-                new Item(SET_BACKGROUND, getString(R.string.set_background,
-                        store.background().isEmpty() ? getString(R.string.value_forest) : store.background()),
+                new Item(SET_BACKGROUND, getString(R.string.set_background, backgroundName(store.background())),
                         () -> { closePanel(); backgroundDialog(); }),
+                new Item(SET_BACKGROUND_CHANGE, getString(R.string.set_background_change,
+                        getString(BG_CHANGE_LABELS[Math.max(0, Math.min(3, store.backgroundChange()))])), () -> {
+                    store.setBackgroundChange((store.backgroundChange() + 1) % BG_CHANGE_LABELS.length);
+                    store.setBackgroundWakePending(false);
+                    reopen();
+                }),
                 new Item(SET_LIVE_SCENE, getString(R.string.set_live_scene,
                         getString(store.liveScene() ? R.string.value_time_weather : R.string.value_always_snow)),
                         () -> { store.setLiveScene(!store.liveScene()); reopen(); }),
@@ -1802,14 +1818,87 @@ public class MainActivity extends Activity {
     }
 
     private void showScene(String key, String phase, String weather, Bitmap bm) {
-        boolean first = bgView.getDrawable() == null;
-        bgView.setImageBitmap(bm);
-        if (first) { bgView.setAlpha(0f); bgView.animate().alpha(1f).setDuration(250).start(); }
+        Drawable before = bgView.getDrawable();
+        if (before == null) {
+            bgView.setImageBitmap(bm);
+            bgView.setAlpha(0f);
+            bgView.animate().alpha(1f).setDuration(250).start();
+        } else if (before instanceof android.graphics.drawable.BitmapDrawable
+                && ((android.graphics.drawable.BitmapDrawable) before).getBitmap() == bm) {
+            bgView.setImageBitmap(bm);
+        } else {
+            // A soft cross-fade from the old picture (or light) to the new one.
+            if (before instanceof android.graphics.drawable.TransitionDrawable)
+                before = ((android.graphics.drawable.TransitionDrawable) before).getDrawable(1);
+            android.graphics.drawable.TransitionDrawable t = new android.graphics.drawable.TransitionDrawable(
+                    new Drawable[]{before, new android.graphics.drawable.BitmapDrawable(getResources(), bm)});
+            t.setCrossFadeEnabled(true);
+            bgView.setImageDrawable(t);
+            t.startTransition(900);
+        }
         for (View v : sceneViews) root.removeView(v);
         sceneViews.clear();
         SceneView.Stack stack = new SceneView.Stack(this, layersFor(phase, weather, season()), bm);
         root.addView(stack, root.indexOfChild(bgView) + 1, new FrameLayout.LayoutParams(-1, -1));
         sceneViews.add(stack);
+    }
+
+    /** Pictures that come with Lumen, after the forest: CC0 photos, credited in the README. */
+    private static final String BUILTIN = "builtin:";
+    private static final String[] BUILTIN_KEYS = {"misty_pond", "misty_mountain", "calm_lake", "foggy_field",
+            "snowy_firs", "frosted_forest", "mountain_lake", "sea_of_clouds", "snowy_hill", "dusk"};
+    private static final int[] BUILTIN_PICTURES = {R.drawable.bg_misty_pond, R.drawable.bg_misty_mountain,
+            R.drawable.bg_calm_lake, R.drawable.bg_foggy_field, R.drawable.bg_snowy_firs, R.drawable.bg_frosted_forest,
+            R.drawable.bg_mountain_lake, R.drawable.bg_sea_of_clouds, R.drawable.bg_snowy_hill, R.drawable.bg_dusk};
+    private static final int[] BUILTIN_NAMES = {R.string.bg_misty_pond, R.string.bg_misty_mountain,
+            R.string.bg_calm_lake, R.string.bg_foggy_field, R.string.bg_snowy_firs, R.string.bg_frosted_forest,
+            R.string.bg_mountain_lake, R.string.bg_sea_of_clouds, R.string.bg_snowy_hill, R.string.bg_dusk};
+    private static final int[] BG_CHANGE_LABELS = {R.string.value_bg_never, R.string.value_bg_on_wake,
+            R.string.value_bg_hourly, R.string.value_bg_daily};
+
+    /** Every background to pick from, in order: "" (the forest), the built-in pictures, then your own files. */
+    private List<String> backgroundChoices() {
+        List<String> out = new ArrayList<>();
+        out.add("");
+        for (String k : BUILTIN_KEYS) out.add(BUILTIN + k);
+        out.addAll(backgroundFiles());
+        return out;
+    }
+
+    private String backgroundName(String choice) {
+        if (choice.isEmpty()) return getString(R.string.bg_builtin);
+        if (choice.startsWith(BUILTIN)) {
+            int i = java.util.Arrays.asList(BUILTIN_KEYS).indexOf(choice.substring(BUILTIN.length()));
+            if (i >= 0) return getString(BUILTIN_NAMES[i]);
+        }
+        return choice;
+    }
+
+    /**
+     * Moves to the next background when Settings → Change background says it is time: after the
+     * screen went off, an hour later, or on a new day. Returns true when it changed.
+     */
+    private boolean nextBackgroundIfDue() {
+        int mode = store.backgroundChange();
+        if (mode == Store.BG_NEVER) return false;
+        long now = System.currentTimeMillis(), last = store.backgroundChangedAt();
+        boolean due;
+        if (mode == Store.BG_ON_WAKE) due = store.backgroundWakePending();
+        else if (mode == Store.BG_HOURLY) due = now - last >= 3_600_000L || now < last;
+        else {
+            java.util.Calendar a = java.util.Calendar.getInstance(), b = java.util.Calendar.getInstance();
+            a.setTimeInMillis(last);
+            b.setTimeInMillis(now);
+            due = a.get(java.util.Calendar.YEAR) != b.get(java.util.Calendar.YEAR)
+                    || a.get(java.util.Calendar.DAY_OF_YEAR) != b.get(java.util.Calendar.DAY_OF_YEAR);
+        }
+        if (!due) return false;
+        List<String> all = backgroundChoices();
+        int i = all.indexOf(store.background());
+        store.setBackground(all.get((i + 1) % all.size()));
+        store.setBackgroundChangedAt(now);
+        store.setBackgroundWakePending(false);
+        return true;
     }
 
     /** Folder for your own background pictures (copy JPG/PNG files here). */
@@ -1834,8 +1923,12 @@ public class MainActivity extends Activity {
     /** Your chosen picture (scaled to about screen size), or the built-in forest. */
     private Bitmap loadBackground(BitmapFactory.Options o) {
         String name = store.background();
+        if (name.startsWith(BUILTIN)) {
+            int i = java.util.Arrays.asList(BUILTIN_KEYS).indexOf(name.substring(BUILTIN.length()));
+            if (i >= 0) return BitmapFactory.decodeResource(getResources(), BUILTIN_PICTURES[i], o);
+        }
         java.io.File dir = backgroundsDir();
-        if (!name.isEmpty() && dir != null) {
+        if (!name.isEmpty() && !name.startsWith(BUILTIN) && dir != null) {
             java.io.File f = new java.io.File(dir, name);
             if (f.exists()) {
                 BitmapFactory.Options b = new BitmapFactory.Options();
@@ -1903,17 +1996,16 @@ public class MainActivity extends Activity {
     }
 
     private void backgroundDialog() {
-        List<String> files = backgroundFiles();
+        List<String> files = backgroundChoices();
         List<String> names = new ArrayList<>();
-        names.add(getString(R.string.bg_builtin));
-        names.addAll(files);
-        int current = files.indexOf(store.background()) + 1;
+        for (String f : files) names.add(backgroundName(f));
+        int current = Math.max(0, files.indexOf(store.background()));
         java.io.File dir = backgroundsDir();
-        if (files.isEmpty()) toast(getString(R.string.toast_add_pictures,
+        if (backgroundFiles().isEmpty()) toast(getString(R.string.toast_add_pictures,
                 dir != null ? dir.getAbsolutePath() : getString(R.string.bg_folder_fallback)));
         new AlertDialog.Builder(this).setTitle(R.string.title_background)
                 .setSingleChoiceItems(names.toArray(new String[0]), current, (d, w) -> {
-                    store.setBackground(w == 0 ? "" : files.get(w - 1));
+                    store.setBackground(files.get(w));
                     d.dismiss();
                     graded.clear();
                     sceneKey = null;

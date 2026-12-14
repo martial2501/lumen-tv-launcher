@@ -15,6 +15,9 @@ Lumen 2 has one look, **Winter Snowfall**: a misty forest with gently falling sn
 - **Live scene**: the picture is re-lit for dawn, day, dusk and night, with animated weather
   (snow, rain, storm, fog, clouds), sunbeams and birds on clear days, fireflies on clear nights,
   and seasonal leaves, blossom and flurries
+- **11 built-in backgrounds** (Settings → Background picture), and **Change background**: never,
+  each time the TV wakes, every hour or every day, with a soft cross-fade. The slideshow takes in
+  your own pictures too.
 - **Your own background**: Settings → Upload picture from phone shows an address; open it on your
   phone (same Wi-Fi), pick a photo and it becomes the background. Or copy pictures to `Android/data/com.home.tvlauncher/files/backgrounds/`
   on the TV, then Settings → Background picture. The live scene keeps working on top of it.
@@ -112,3 +115,21 @@ Then on the TV: Settings → System → Accessibility → turn on **Lumen - Home
 
 ## License
 MIT  see [LICENSE](LICENSE).
+
+### Background photos
+All are released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain):
+free to use, change and share, no credit required. Thanks to their photographers.
+
+| Picture | Photographer | Source |
+|---|---|---|
+| Misty forest (`forest.jpg`) | Jay Mantri | Pexels |
+| Misty pond | annezazu | [WordPress Photo Directory](https://wordpress.org/photos/photo/4446a9f62a/) |
+| Misty mountain | Afshari | [WordPress Photo Directory](https://wordpress.org/photos/photo/7936a5c768/) |
+| Calm lake | JR Tashjian | [WordPress Photo Directory](https://wordpress.org/photos/photo/3146614624/) |
+| Foggy field | annezazu | [WordPress Photo Directory](https://wordpress.org/photos/photo/91564a88f8/) |
+| Snowy firs | jgonzales2401 | [WordPress Photo Directory](https://wordpress.org/photos/photo/56566dde19/) |
+| Frosted forest | zemyna | [WordPress Photo Directory](https://wordpress.org/photos/photo/86565e9377/) |
+| Mountain lake | Laxman Bhattarai | [WordPress Photo Directory](https://wordpress.org/photos/photo/2356a22d60/) |
+| Sea of clouds | Asun Adá | [WordPress Photo Directory](https://wordpress.org/photos/photo/55968e7db0/) |
+| Snowy hillside | Val Vesa | [WordPress Photo Directory](https://wordpress.org/photos/photo/613675b130/) |
+| Dusk | Christopher Kurth | [WordPress Photo Directory](https://wordpress.org/photos/photo/9676a216d0/) |

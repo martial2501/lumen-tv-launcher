@@ -130,6 +130,11 @@
     <string name="title_language">Language</string>
     <string name="set_upload">Upload picture from phone</string>
     <string name="set_background">Background picture: %1$s</string>
+    <string name="set_background_change">Change background: %1$s</string>
+    <string name="value_bg_never">Never</string>
+    <string name="value_bg_on_wake">When the TV wakes</string>
+    <string name="value_bg_hourly">Every hour</string>
+    <string name="value_bg_daily">Every day</string>
     <string name="value_forest">Forest</string>
     <string name="set_live_scene">Live scene: %1$s</string>
     <string name="value_time_weather">Time + weather</string>
@@ -190,9 +195,19 @@
 
     <!-- Background picture -->
     <string name="title_background">Background picture</string>
-    <string name="bg_builtin">Misty forest (built in)</string>
+    <string name="bg_builtin">Misty forest</string>
     <string name="toast_add_pictures">Add your own pictures to %1$s</string>
     <string name="bg_folder_fallback">the backgrounds folder</string>
+    <string name="bg_misty_pond">Misty pond</string>
+    <string name="bg_misty_mountain">Misty mountain</string>
+    <string name="bg_calm_lake">Calm lake</string>
+    <string name="bg_foggy_field">Foggy field</string>
+    <string name="bg_snowy_firs">Snowy firs</string>
+    <string name="bg_frosted_forest">Frosted forest</string>
+    <string name="bg_mountain_lake">Mountain lake</string>
+    <string name="bg_sea_of_clouds">Sea of clouds</string>
+    <string name="bg_snowy_hill">Snowy hillside</string>
+    <string name="bg_dusk">Dusk</string>
 
     <!-- Common buttons and messages -->
     <string name="btn_ok">OK</string>

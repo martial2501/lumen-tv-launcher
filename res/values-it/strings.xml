@@ -113,6 +113,11 @@
     <string name="title_language">Lingua</string>
     <string name="set_upload">Carica una foto dal telefono</string>
     <string name="set_background">Sfondo: %1$s</string>
+    <string name="set_background_change">Cambia sfondo: %1$s</string>
+    <string name="value_bg_never">Mai</string>
+    <string name="value_bg_on_wake">All\'accensione della TV</string>
+    <string name="value_bg_hourly">Ogni ora</string>
+    <string name="value_bg_daily">Ogni giorno</string>
     <string name="value_forest">Foresta</string>
     <string name="set_live_scene">Scena animata: %1$s</string>
     <string name="value_time_weather">Ora + meteo</string>
@@ -167,9 +172,19 @@
     <string name="web_bad_file">Impossibile leggere il file. Prova con una foto JPG o PNG.</string>
 
     <string name="title_background">Sfondo</string>
-    <string name="bg_builtin">Foresta nella nebbia (inclusa)</string>
+    <string name="bg_builtin">Foresta nella nebbia</string>
     <string name="toast_add_pictures">Aggiungi le tue foto in %1$s</string>
     <string name="bg_folder_fallback">la cartella degli sfondi</string>
+    <string name="bg_misty_pond">Stagno nella nebbia</string>
+    <string name="bg_misty_mountain">Montagna nella nebbia</string>
+    <string name="bg_calm_lake">Lago calmo</string>
+    <string name="bg_foggy_field">Campo nella nebbia</string>
+    <string name="bg_snowy_firs">Abeti innevati</string>
+    <string name="bg_frosted_forest">Bosco ghiacciato</string>
+    <string name="bg_mountain_lake">Lago di montagna</string>
+    <string name="bg_sea_of_clouds">Mare di nuvole</string>
+    <string name="bg_snowy_hill">Collina innevata</string>
+    <string name="bg_dusk">Crepuscolo</string>
 
     <string name="btn_ok">OK</string>
     <string name="btn_save">Salva</string>

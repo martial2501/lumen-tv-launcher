@@ -128,6 +128,17 @@ final class Store {
     String background() { return p.getString("background", ""); }
     void setBackground(String f) { p.edit().putString("background", f).apply(); }
 
+    /** How often the background changes by itself: BG_NEVER, BG_ON_WAKE, BG_HOURLY or BG_DAILY. */
+    static final int BG_NEVER = 0, BG_ON_WAKE = 1, BG_HOURLY = 2, BG_DAILY = 3;
+    int backgroundChange() { return p.getInt("bg_change", BG_NEVER); }
+    void setBackgroundChange(int c) { p.edit().putInt("bg_change", c).putLong("bg_changed_at", System.currentTimeMillis()).apply(); }
+    /** When the background last changed by itself (ms). */
+    long backgroundChangedAt() { return p.getLong("bg_changed_at", 0); }
+    void setBackgroundChangedAt(long t) { p.edit().putLong("bg_changed_at", t).apply(); }
+    /** The screen went off since the last change: the next wake brings a new background. */
+    boolean backgroundWakePending() { return p.getBoolean("bg_wake_pending", false); }
+    void setBackgroundWakePending(boolean b) { p.edit().putBoolean("bg_wake_pending", b).apply(); }
+
     // ---- live scene ----
     /** true = scene follows time of day and weather; false = always Winter Snowfall. */
     boolean liveScene() { return p.getBoolean("live_scene", true); }

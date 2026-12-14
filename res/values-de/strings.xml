@@ -113,6 +113,11 @@
     <string name="title_language">Sprache</string>
     <string name="set_upload">Foto vom Handy senden</string>
     <string name="set_background">Hintergrundbild: %1$s</string>
+    <string name="set_background_change">Hintergrund wechseln: %1$s</string>
+    <string name="value_bg_never">Nie</string>
+    <string name="value_bg_on_wake">Beim Einschalten des Fernsehers</string>
+    <string name="value_bg_hourly">Stündlich</string>
+    <string name="value_bg_daily">Täglich</string>
     <string name="value_forest">Wald</string>
     <string name="set_live_scene">Lebendige Szene: %1$s</string>
     <string name="value_time_weather">Uhrzeit + Wetter</string>
@@ -167,9 +172,19 @@
     <string name="web_bad_file">Die Datei konnte nicht gelesen werden. Versuche ein JPG- oder PNG-Foto.</string>
 
     <string name="title_background">Hintergrundbild</string>
-    <string name="bg_builtin">Nebliger Wald (integriert)</string>
+    <string name="bg_builtin">Nebliger Wald</string>
     <string name="toast_add_pictures">Lege deine eigenen Fotos in %1$s ab</string>
     <string name="bg_folder_fallback">den Hintergrund-Ordner</string>
+    <string name="bg_misty_pond">Nebliger Teich</string>
+    <string name="bg_misty_mountain">Berg im Nebel</string>
+    <string name="bg_calm_lake">Stiller See</string>
+    <string name="bg_foggy_field">Feld im Nebel</string>
+    <string name="bg_snowy_firs">Verschneite Tannen</string>
+    <string name="bg_frosted_forest">Raureifwald</string>
+    <string name="bg_mountain_lake">Bergsee</string>
+    <string name="bg_sea_of_clouds">Wolkenmeer</string>
+    <string name="bg_snowy_hill">Verschneiter Hügel</string>
+    <string name="bg_dusk">Abenddämmerung</string>
 
     <string name="btn_ok">OK</string>
     <string name="btn_save">Speichern</string>
