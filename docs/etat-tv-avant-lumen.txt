@@ -1,0 +1,6 @@
+home=com.gathin.tvhome/.MainActivity  (avant l installation de Lumen ; juste après : sélecteur d accueil)
+a11y=com.gathin.tvhome/.InputKeyService:com.gathin.tvhome/.HomeKeyService
+a11y_on=1
+ss=com.google.android.apps.tv.dreamx/.service.Backdrop
+ss_on=1
+ss_timeout=600000 -1

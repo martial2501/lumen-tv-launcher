@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
     private ScrollView scroll;
     private LinearLayout content;
     private TextView detailView;
+    private TextView koreanView, koreanSayView;
     private TextView titleView, greetingView, statusView, weatherTemp, weatherPlace, wifiPillText;
     private ImageView weatherIcon, wifiPillIcon;
     private LinearLayout weatherRow;
@@ -94,6 +95,16 @@ public class MainActivity extends Activity {
     private String sceneKey;
     private String forcedScene;   // for previews: "night/rain" etc. via an intent extra
     private final Map<String, Bitmap> graded = java.util.Collections.synchronizedMap(new HashMap<>());
+    /** Low-RAM set (ro.config.low_ram, e.g. the Mi TV 4): fewer big bitmaps kept around. */
+    private boolean lowRam;
+
+    /** K-pop / neon Seoul look of the Mi TV build: neon pictures, petals, hangul greeting, pink and violet accents. */
+    static final boolean NEON_THEME = true;
+    static final int ACCENT = 0xFFFF4FA3;        // neon pink: focus, rings, glow
+    static final int ACCENT_SOFT = 0x33B266FF;   // violet haze behind pills
+    static final int CARD_FROST = 0x26C77DFF;    // cards at rest
+    static final int CARD_SOLID = 0xFF2A1840;    // card behind a focused app
+    static final int ON_ACCENT = 0xFFFFFFFF;     // text and icons on the pink
 
     private final Map<String, App> apps = new LinkedHashMap<>();
     private final Map<String, View> favTiles = new HashMap<>();
@@ -135,6 +146,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        lowRam = ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).isLowRamDevice();
         store = new Store(this);
         pm = getPackageManager();
         root = new FrameLayout(this);
@@ -332,7 +344,7 @@ public class MainActivity extends Activity {
         time.setTextSize(TypedValue.COMPLEX_UNIT_SP, 46);
         time.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         time.setLetterSpacing(0.02f);
-        time.setShadowLayer(dp(8), 0, dp(1), 0x66000000);
+        time.setShadowLayer(dp(14), 0, 0, 0xCCFF4FA3);   // neon glow
         timeRow.addView(time);
         TextClock date = new TextClock(this);
         String dateFormat = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM");
@@ -382,6 +394,15 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-2, -2);
         gl.topMargin = dp(4);
         col.addView(greetingView, gl);
+        if (NEON_THEME) {
+            koreanView = infoText(20, 0xFFFF7CC0);
+            koreanView.setShadowLayer(dp(10), 0, 0, 0xCCFF4FA3);
+            LinearLayout.LayoutParams kl = new LinearLayout.LayoutParams(-2, -2);
+            kl.topMargin = dp(6);
+            col.addView(koreanView, kl);
+            koreanSayView = infoText(12, 0xB3FFFFFF);
+            col.addView(koreanSayView, new LinearLayout.LayoutParams(-2, -2));
+        }
         detailView = infoText(14, 0xE6FFFFFF);
         detailView.setSingleLine(true);
         return col;
@@ -436,6 +457,13 @@ public class MainActivity extends Activity {
         if (nextBackgroundIfDue()) { graded.clear(); sceneKey = null; }
         applyScene();
         if (greetingView != null) greetingView.setText(greeting());
+        if (koreanView != null) {
+            int h = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+            boolean morning = h >= 5 && h < 12, day = h >= 12 && h < 17, evening = h >= 17 && h < 22;
+            koreanView.setText(morning ? R.string.kr_morning : day ? R.string.kr_day : evening ? R.string.kr_evening : R.string.kr_night);
+            koreanSayView.setText(morning ? R.string.kr_morning_say : day ? R.string.kr_day_say
+                    : evening ? R.string.kr_evening_say : R.string.kr_night_say);
+        }
         if (detailView != null) {
             String d = detailLine();
             detailView.setText(d);
@@ -518,7 +546,7 @@ public class MainActivity extends Activity {
             int lvl = net == NET_OFFLINE ? -1 : net == NET_ETHERNET ? 3 : Math.max(0, wifiLevel());
             IconDrawable d = new IconDrawable(IconDrawable.WIFI, lvl);
             View pill = (View) wifiPillIcon.getParent();
-            if (pill != null && pill.isFocused()) d.setColor(0xFF15151A);
+            if (pill != null && pill.isFocused()) d.setColor(ON_ACCENT);
             wifiPillIcon.setImageDrawable(d);
         }
         if (statusView == null) return;
@@ -696,7 +724,9 @@ public class MainActivity extends Activity {
         row.addView(inputs);
         homePill = inputs;
         // Home opens Google TV's smart-home panel; TVs without it (Android TV, NVIDIA Shield...) get no Home pill.
-        if (getPackageManager().resolveActivity(smartHomeIntent(), 0) != null) {
+        // Hidden in the Mi TV build too: the panel is installed there but Google refuses it
+        // ("Un problème est survenu", eligibility check fails), so the pill would only show that error.
+        if (!NEON_THEME && getPackageManager().resolveActivity(smartHomeIntent(), 0) != null) {
             homePill = pill(new IconDrawable(IconDrawable.HOME), getString(R.string.pill_home), null, this::openGoogleHomePanel);
             row.addView(homePill);
         }
@@ -728,9 +758,9 @@ public class MainActivity extends Activity {
         p.setBackground(pillBg(false));
         p.setOnFocusChangeListener((v, has) -> {
             v.setBackground(pillBg(has));
-            t.setTextColor(has ? 0xFF15151A : Color.WHITE);
+            t.setTextColor(has ? ON_ACCENT : Color.WHITE);
             Drawable d = img.getDrawable();
-            if (d instanceof IconDrawable) ((IconDrawable) d).setColor(has ? 0xFF15151A : Color.WHITE);
+            if (d instanceof IconDrawable) ((IconDrawable) d).setColor(has ? ON_ACCENT : Color.WHITE);
             v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f).setDuration(140).start();
             if (has) scroll.smoothScrollTo(0, 0);
         });
@@ -744,7 +774,7 @@ public class MainActivity extends Activity {
     private GradientDrawable pillBg(boolean focused) {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(dp(24));
-        g.setColor(focused ? Color.WHITE : 0x26FFFFFF);
+        g.setColor(focused ? ACCENT : ACCENT_SOFT);
         return g;
     }
 
@@ -857,10 +887,10 @@ public class MainActivity extends Activity {
 
         GradientDrawable frost = new GradientDrawable();
         frost.setCornerRadius(dp(14));
-        frost.setColor(0x1FFFFFFF); // soft frost, no outline
+        frost.setColor(CARD_FROST); // soft violet frost, no outline
         GradientDrawable solid = new GradientDrawable();
         solid.setCornerRadius(dp(14));
-        solid.setColor(0xFF2A2A33);
+        solid.setColor(CARD_SOLID);
         card.setBackground(frost);
 
         // Real colours (shown when selected)
@@ -889,7 +919,7 @@ public class MainActivity extends Activity {
         GradientDrawable ring = new GradientDrawable();
         ring.setCornerRadius(dp(14));
         ring.setColor(0);
-        ring.setStroke(dp(3), moving ? 0xFFFFD54F : Color.WHITE);
+        ring.setStroke(dp(3), moving ? 0xFFFFD54F : ACCENT);
         card.setOutlineSpotShadowColor(glowColor);
         card.setOutlineAmbientShadowColor(glowColor);
 
@@ -1405,7 +1435,7 @@ public class MainActivity extends Activity {
         GradientDrawable bg = new GradientDrawable();
         float r = dp(28);
         bg.setCornerRadii(new float[]{r, r, 0, 0, 0, 0, r, r});
-        bg.setColor(0xF2201A22);
+        bg.setColor(0xF2241433);
         sv.setBackground(bg);
         LinearLayout list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -1745,6 +1775,11 @@ public class MainActivity extends Activity {
             case "fog": l.add(SceneView.FOG); if (night) l.add(SceneView.FIREFLIES); break;
             case "partly": case "cloudy": l.add(SceneView.CLOUDS); break;
         }
+        if (NEON_THEME) {
+            if (calm) l.add(SceneView.PETALS);
+            if (season.equals("holiday") && night && calm) l.add(SceneView.SNOW);   // not on top of rain
+            return l;
+        }
         if (calm) {
             if (night) {
                 if (!l.contains(SceneView.FIREFLIES) && !season.equals("winter") && !season.equals("holiday")) l.add(SceneView.FIREFLIES);
@@ -1843,16 +1878,13 @@ public class MainActivity extends Activity {
         sceneViews.add(stack);
     }
 
-    /** Pictures that come with Lumen, after the forest: CC0 photos, credited in the README. */
+    /** Pictures that come with this Lumen, after Seoul by night: neon art drawn by tools/make-neon-backgrounds.py. */
     private static final String BUILTIN = "builtin:";
-    private static final String[] BUILTIN_KEYS = {"misty_pond", "misty_mountain", "calm_lake", "foggy_field",
-            "snowy_firs", "frosted_forest", "mountain_lake", "sea_of_clouds", "snowy_hill", "dusk"};
-    private static final int[] BUILTIN_PICTURES = {R.drawable.bg_misty_pond, R.drawable.bg_misty_mountain,
-            R.drawable.bg_calm_lake, R.drawable.bg_foggy_field, R.drawable.bg_snowy_firs, R.drawable.bg_frosted_forest,
-            R.drawable.bg_mountain_lake, R.drawable.bg_sea_of_clouds, R.drawable.bg_snowy_hill, R.drawable.bg_dusk};
-    private static final int[] BUILTIN_NAMES = {R.string.bg_misty_pond, R.string.bg_misty_mountain,
-            R.string.bg_calm_lake, R.string.bg_foggy_field, R.string.bg_snowy_firs, R.string.bg_frosted_forest,
-            R.string.bg_mountain_lake, R.string.bg_sea_of_clouds, R.string.bg_snowy_hill, R.string.bg_dusk};
+    private static final String[] BUILTIN_KEYS = {"han_bridge", "neon_alley", "lightsticks", "blossom_night", "saranghae"};
+    private static final int[] BUILTIN_PICTURES = {R.drawable.bg_han_bridge, R.drawable.bg_neon_alley,
+            R.drawable.bg_lightsticks, R.drawable.bg_blossom_night, R.drawable.bg_saranghae};
+    private static final int[] BUILTIN_NAMES = {R.string.bg_han_bridge, R.string.bg_neon_alley,
+            R.string.bg_lightsticks, R.string.bg_blossom_night, R.string.bg_saranghae};
     private static final int[] BG_CHANGE_LABELS = {R.string.value_bg_never, R.string.value_bg_on_wake,
             R.string.value_bg_hourly, R.string.value_bg_daily};
 
@@ -1942,8 +1974,11 @@ public class MainActivity extends Activity {
                 BitmapFactory.Options b = new BitmapFactory.Options();
                 b.inJustDecodeBounds = true;
                 BitmapFactory.decodeFile(f.getAbsolutePath(), b);
+                // Decode at about the screen's own size (720p on the Mi TV): a 1080p bitmap is 8 MB, 720p is 3.5 MB.
+                android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+                int sw = Math.max(dm.widthPixels, dm.heightPixels), sh = Math.min(dm.widthPixels, dm.heightPixels);
                 int sample = 1;
-                while (b.outWidth / (sample * 2) >= 1920 && b.outHeight / (sample * 2) >= 1080) sample *= 2;
+                while (b.outWidth / (sample * 2) >= sw && b.outHeight / (sample * 2) >= sh) sample *= 2;
                 BitmapFactory.Options real = new BitmapFactory.Options();
                 real.inSampleSize = sample;
                 Bitmap bm = BitmapFactory.decodeFile(f.getAbsolutePath(), real);
@@ -2068,7 +2103,8 @@ public class MainActivity extends Activity {
         String key = store.background() + "|" + phase + "/" + weather;
         Bitmap cached = graded.get(key);
         if (cached != null) return cached;
-        if (graded.size() > 3) { graded.clear(); }   // keep memory low on the TV
+        // Keep memory low on the TV; on a low-RAM set (the Mi TV: 1.4 GB, ro.config.low_ram) keep only the last one.
+        if (graded.size() > (lowRam ? 0 : 3)) { graded.clear(); }
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inScaled = false;
         Bitmap src = loadBackground(o);
@@ -2076,13 +2112,14 @@ public class MainActivity extends Activity {
 
         // Light of the hour: saturation, then per-channel scale and lift.
         float sat; float[] m; // m = {rScale, gScale, bScale, rAdd, gAdd, bAdd}
-        switch (phase) {
+        switch (NEON_THEME ? "neon" : phase) {
+            case "neon":  sat = 1f; m = new float[]{1f, 1f, 1f, 0, 0, 0}; break;
             case "dawn":  sat = 0.5f; m = new float[]{0.86f, 0.78f, 0.84f, 14, 6, 14}; break;
             case "dusk":  sat = 0.45f; m = new float[]{0.74f, 0.60f, 0.72f, 12, 4, 20}; break;
             case "night": sat = 0.30f; m = new float[]{0.24f, 0.30f, 0.46f, 2, 6, 18}; break;
             default:      sat = 0.70f; m = new float[]{0.78f, 0.84f, 0.90f, 0, 2, 8}; break;
         }
-        switch (weather) {
+        switch (NEON_THEME ? "" : weather) {   // neon keeps its colours; the weather shows as animation only
             case "snow":   // the original Winter Snowfall mauve, darker at night
                 sat = 0.15f;
                 m = phase.equals("night") ? new float[]{0.36f, 0.34f, 0.46f, 4, 4, 14}
@@ -2120,7 +2157,7 @@ public class MainActivity extends Activity {
         c.drawBitmap(src, 0, 0, paint);
 
         // A soft glow in the sky at dawn and dusk.
-        if (phase.equals("dawn") || phase.equals("dusk")) {
+        if (!NEON_THEME && (phase.equals("dawn") || phase.equals("dusk"))) {
             int glow = phase.equals("dawn") ? 0x40FFB89A : 0x40FF9A6C;
             Paint g = new Paint();
             g.setShader(new android.graphics.RadialGradient(out.getWidth() * 0.72f, out.getHeight() * 0.18f,

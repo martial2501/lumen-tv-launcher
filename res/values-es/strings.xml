@@ -3,6 +3,7 @@
     <string name="a11y_label">Lumen - Botón de inicio</string>
     <string name="a11y_desc">Hace que el botón de inicio del mando abra Lumen. Solo vigila la tecla de inicio y qué aplicación está abierta (para la fila Recientes). No puede leer el contenido de la pantalla y no tiene acceso a Internet.</string>
     <string name="dream_label">Reloj de Lumen</string>
+    <string name="dream_kpop_label">Presentación de Seúl</string>
 
     <string name="section_recent">Recientes</string>
     <string name="section_all_apps">Todas las apps</string>
@@ -172,23 +173,18 @@
     <string name="web_bad_file">No se puede leer el archivo. Prueba con una foto JPG o PNG.</string>
 
     <string name="title_background">Fondo de pantalla</string>
-    <string name="bg_builtin">Bosque con niebla</string>
+    <string name="bg_builtin">Seúl de noche</string>
     <string name="toast_add_pictures">Añade tus fotos a %1$s</string>
     <string name="bg_folder_fallback">la carpeta de fondos</string>
     <string name="bg_uploaded">Foto del %1$s</string>
     <string name="title_delete_background">¿Eliminar esta foto?</string>
     <string name="msg_delete_background">«%1$s» se borrará de la TV.</string>
     <string name="toast_bg_long_press">Mantén pulsado OK sobre una de tus fotos para eliminarla</string>
-    <string name="bg_misty_pond">Estanque con niebla</string>
-    <string name="bg_misty_mountain">Montaña entre la niebla</string>
-    <string name="bg_calm_lake">Lago en calma</string>
-    <string name="bg_foggy_field">Campo con niebla</string>
-    <string name="bg_snowy_firs">Abetos nevados</string>
-    <string name="bg_frosted_forest">Bosque helado</string>
-    <string name="bg_mountain_lake">Lago de montaña</string>
-    <string name="bg_sea_of_clouds">Mar de nubes</string>
-    <string name="bg_snowy_hill">Colina nevada</string>
-    <string name="bg_dusk">Crepúsculo</string>
+    <string name="bg_han_bridge">Puente sobre el Han</string>
+    <string name="bg_neon_alley">Callejón de neón</string>
+    <string name="bg_lightsticks">Concierto con lightsticks</string>
+    <string name="bg_blossom_night">Cerezos de noche</string>
+    <string name="bg_saranghae">Saranghae (te quiero)</string>
 
     <string name="btn_ok">Aceptar</string>
     <string name="btn_save">Guardar</string>

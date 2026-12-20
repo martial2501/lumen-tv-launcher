@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pictures of the Seoul slideshow screensaver (KpopDream) and their credits, in the same order.
+     Photo sources and licences: docs/CREDITS-photos.md -->
+<resources>
+    <array name="ss_photos">
+        <item>@drawable/forest</item>
+        <item>@drawable/bg_han_bridge</item>
+        <item>@drawable/bg_neon_alley</item>
+        <item>@drawable/bg_lightsticks</item>
+        <item>@drawable/bg_blossom_night</item>
+        <item>@drawable/bg_saranghae</item>
+        <item>@drawable/ss_banpo_rainbow</item>
+        <item>@drawable/ss_busan_station</item>
+        <item>@drawable/ss_neon_open</item>
+        <item>@drawable/ss_ferris_wheel</item>
+        <item>@drawable/ss_banpo_fountain</item>
+        <item>@drawable/ss_jamsu_bridge</item>
+        <item>@drawable/ss_moon_skyline</item>
+        <item>@drawable/ss_river_night</item>
+        <item>@drawable/ss_bridges_night</item>
+        <item>@drawable/ss_skyline_lights</item>
+        <item>@drawable/ss_neon_street</item>
+    </array>
+    <string-array name="ss_credits" translatable="false">
+        <item>Lumen</item>
+        <item>Lumen</item>
+        <item>Lumen</item>
+        <item>Lumen</item>
+        <item>Lumen</item>
+        <item>Lumen</item>
+        <item>Banpo Bridge, Seoul · Wvdp · CC0</item>
+        <item>Busan Station · Jiwoon Kim · CC0</item>
+        <item>James Huff · CC0</item>
+        <item>Ankit K Gupta · CC0</item>
+        <item>“Banpo Moonlight Rainbow Fountain” · Cookinu · CC BY-SA 4.0 · cropped</item>
+        <item>“Jamsu Bridge at Night” · Shiwon Cho · CC BY-SA 2.0 · cropped</item>
+        <item>Seoul · Ping Onganankun · Unsplash</item>
+        <item>Seoul · yeojin yun · Unsplash</item>
+        <item>Seoul · Dylan LEE · Unsplash</item>
+        <item>Seoul · Yohan Cho · Unsplash</item>
+        <item>Shantell Jones · Unsplash</item>
+    </string-array>
+</resources>

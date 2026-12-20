@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.home.tvlauncher"
     android:versionCode="23"
-    android:versionName="2.3">
+    android:versionName="2.3-mitv">
 
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="30" />
 
@@ -87,6 +87,17 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <service
+            android:name=".KpopDream"
+            android:label="@string/dream_kpop_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
 
         <service
             android:name=".ClockDream"

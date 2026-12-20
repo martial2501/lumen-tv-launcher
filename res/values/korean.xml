@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Korean greeting shown under the clock (Mi TV / K-pop theme). Same text in every language, on purpose. -->
+<resources>
+    <string name="kr_morning" translatable="false">좋은 아침이에요</string>
+    <string name="kr_morning_say" translatable="false">joeun achimieyo</string>
+    <string name="kr_day" translatable="false">안녕하세요</string>
+    <string name="kr_day_say" translatable="false">annyeonghaseyo</string>
+    <string name="kr_evening" translatable="false">좋은 저녁이에요</string>
+    <string name="kr_evening_say" translatable="false">joeun jeonyeogieyo</string>
+    <string name="kr_night" translatable="false">잘 자요</string>
+    <string name="kr_night_say" translatable="false">jal jayo</string>
+</resources>

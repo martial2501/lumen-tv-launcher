@@ -10,6 +10,7 @@
     <string name="a11y_label">Lumen - Home button</string>
     <string name="a11y_desc">Makes the Home button on your remote open Lumen. It only watches for the Home key and which app is open (for the Recent row). It cannot read screen contents and has no internet access.</string>
     <string name="dream_label">Lumen clock</string>
+    <string name="dream_kpop_label">Seoul slideshow</string>
 
     <!-- Home screen -->
     <string name="section_recent">Recent</string>
@@ -195,23 +196,18 @@
 
     <!-- Background picture -->
     <string name="title_background">Background picture</string>
-    <string name="bg_builtin">Misty forest</string>
+    <string name="bg_builtin">Seoul by night</string>
     <string name="toast_add_pictures">Add your own pictures to %1$s</string>
     <string name="bg_folder_fallback">the backgrounds folder</string>
     <string name="bg_uploaded">Photo of %1$s</string>
     <string name="title_delete_background">Delete this picture?</string>
     <string name="msg_delete_background">“%1$s” will be removed from the TV.</string>
     <string name="toast_bg_long_press">Long-press OK on one of your pictures to delete it</string>
-    <string name="bg_misty_pond">Misty pond</string>
-    <string name="bg_misty_mountain">Misty mountain</string>
-    <string name="bg_calm_lake">Calm lake</string>
-    <string name="bg_foggy_field">Foggy field</string>
-    <string name="bg_snowy_firs">Snowy firs</string>
-    <string name="bg_frosted_forest">Frosted forest</string>
-    <string name="bg_mountain_lake">Mountain lake</string>
-    <string name="bg_sea_of_clouds">Sea of clouds</string>
-    <string name="bg_snowy_hill">Snowy hillside</string>
-    <string name="bg_dusk">Dusk</string>
+    <string name="bg_han_bridge">Bridge over the Han</string>
+    <string name="bg_neon_alley">Neon alley</string>
+    <string name="bg_lightsticks">Concert lightsticks</string>
+    <string name="bg_blossom_night">Cherry blossoms at night</string>
+    <string name="bg_saranghae">Saranghae (I love you)</string>
 
     <!-- Common buttons and messages -->
     <string name="btn_ok">OK</string>

@@ -21,7 +21,8 @@ public class HomeButtonService extends AccessibilityService {
     private static final Set<String> GOOGLE_HOMES = new HashSet<>(Arrays.asList(
             "com.google.android.apps.tv.launcherx",
             "com.google.android.tvlauncher",
-            "com.google.android.leanbacklauncher"));
+            "com.google.android.leanbacklauncher",
+            "com.mitv.tvhome.atv"));          // Xiaomi PatchWall (Mi TV)
 
     private static final Set<String> NOT_RECENT = new HashSet<>(Arrays.asList(
             "com.android.systemui",

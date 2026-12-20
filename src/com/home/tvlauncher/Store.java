@@ -61,7 +61,7 @@ final class Store {
 
     // ---- clock, sounds, data usage, language ----
     /** 0 = 12-hour with AM/PM, 1 = 24-hour, 2 = 12-hour without AM/PM. */
-    int timeFormat() { return p.getInt("time_format", 2); }
+    int timeFormat() { return p.getInt("time_format", 1); }   // 24 h by default on the Mi TV build
     void setTimeFormat(int f) { p.edit().putInt("time_format", f).apply(); }
     boolean sounds() { return p.getBoolean("sounds", true); }
     void setSounds(boolean b) { p.edit().putBoolean("sounds", b).apply(); }
